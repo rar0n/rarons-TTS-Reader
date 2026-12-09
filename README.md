@@ -296,10 +296,10 @@ TTS chunk (Except at the beginning and end of the text).
 #### Pauses (milliseconds)
 
 Extra pauses at the end of each TTS sentence chunk (depending on punctuation).
-Actually, you might want most of these to 0 (zero). Though sometimes it seems useful to keep a few.
+Most of these default to 0 (zero), though it seems useful to keep a few.
 Experiment!
 
-- Speech might be a bit slow with default pauses, as all pauses will
+- Speech can get slow with long pauses, as all pauses will
   be **additional** to pauses that the TTS engine (KoboldCpp) makes, but
   only at each chunk's (usually a sentence) end.
 - Mid-chunk only the TTS engine determines how it's spoken, pauses and all.

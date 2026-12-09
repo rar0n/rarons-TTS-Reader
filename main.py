@@ -20,7 +20,7 @@ from about_tab import AboutTab
 from ui_common import DEFAULT_SETTINGS_PATH, apply_theme, load_json_dict, sync_windows_titlebar, release_guarded_focus
 
 # Titlebar info
-_PROGRAMTITLE = "raron's TTS Reader 2026.12.09.3"
+_PROGRAMTITLE = "raron's TTS Reader 2026.12.09.4"
 
 
 class MainWindow(QMainWindow):

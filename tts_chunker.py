@@ -7,19 +7,19 @@ from dataclasses import dataclass, field
 from typing import List, Optional, Tuple
 
 # How long to pause (ms) after a chunk that ended on each punctuation mark.
-# Commas/semicolons get a short breath, em/en-dashes (often used for a
-# "trailing thought") get a bit more, sentence-enders get the most.
+# These come on top of the TTS engine's own pauses, so most are 0; dashes
+# (often a "trailing thought") and periods get a little extra.
 PAUSE_MAP = {
-    ",": 150,
-    ";": 250,
-    ":": 250,
+    ",": 0,
+    ";": 0,
+    ":": 0,
     "\u2014": 350,  # em-dash
     "\u2013": 350,  # en-dash
-    ".": 450,
-    "!": 450,
-    "?": 450,
+    ".": 250,
+    "!": 0,
+    "?": 0,
 }
-DEFAULT_PAUSE_MS = 200
+DEFAULT_PAUSE_MS = 0
 
 # Pause inserted right after a URL, regardless of what follows. 
 # Comma-ish weight: a real breath, but not necessarily a full sentence end.
@@ -32,12 +32,12 @@ PARAGRAPH_PAUSE_MS = 600
 # Chunks shorter than this (in characters, after stripping) get merged into
 # the next chunk so the TTS engine never has to voice a lone word or a
 # stray bit of punctuation on its own (not sure how useful this is)
-MIN_CHUNK_CHARS = 12
+MIN_CHUNK_CHARS = 8
 
 # If a single chunk (after merging) is still this many words or longer with
 # no natural break, force a split near the middle on a word boundary. This
 # is a safety valve for giant unpunctuated pastes, not a "correct" split
-LONG_CHUNK_WORD_LIMIT = 100
+LONG_CHUNK_WORD_LIMIT = 50
 FORCED_SPLIT_PAUSE_MS = 0 # Was 80. Probably better as 0.
 
 # Optional extra chunk rule ("Additional chunk rules" in TTS Settings): when

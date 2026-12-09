@@ -15,6 +15,7 @@ Unneccesarily detailed dev-run history procrastinations (Via Vibe coding with Cl
                  TTS/STT Settings: mouse wheel only affects a control once it
                  has focus; otherwise it scrolls the page.
 - 2026.12.09.3 - Same mouse wheel rule for the Voice and Theme drop-downs.
+- 2026.12.09.4 - TTS: new default pauses and chunk sizes.
 - 2026.11.07 - Date-based versions from now on (a ".2" etc. suffix if several
                  releases the same day).
                  Seed Vault: remembers sort order and column widths, double-click
