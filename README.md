@@ -3,7 +3,7 @@
 - A work-around to read longer text aloud
 - Now also with STT (Speech To Text) long-form transcription (TTS Reader is a bit of a misnomer now)
 
-<img width="1232" height="976" alt="image" src="https://github.com/user-attachments/assets/34bdeab8-d2fc-4f35-b26b-c483f4d6d0cd" />
+<img width="820" height="648" alt="image" src="https://github.com/user-attachments/assets/316bfa68-009f-402b-ae17-13cc02fbaf20" />
 
 <img width="820" height="648" alt="image" src="https://github.com/user-attachments/assets/da4f72c1-9a52-4e90-b0a2-b511012ae34d" />
 
