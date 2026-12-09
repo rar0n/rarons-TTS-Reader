@@ -413,15 +413,12 @@ Settings for the program itself, same Save / Load / Reset buttons as the other S
 
 ## Known Issues / work arounds
 
-- **Stutter:** It's seldom but might happen. In which case **generate a new seed** with the same voice and try again...
+- **Stutter:** It's seldom but might happen. In which case, one "fix" is simply to **generate a new seed** with the same voice and try again...
   - Unless chunk size is set too high, causing koboldCpp to run out of context memory (I think). in which case lower it.
   - Likewise unusual punctuation might cause speech issues (speech rhytm / stutter, highlighting. Though most(?) of this should be fixed now).
-
-- The "Dark" theme in Linux Mint is actually lighter than the light theme :P (will probably fix it later but no rush)
 - There's no "continue from selection" function, for now just delete the preceding text in the textbox if need be after a full stop.
 - (Linux Mint) You probaby will get a few warnings about ALSA underruns.
   (ALSA lib pcm.c:8568:(snd_pcm_recover) underrun occurred). **Ignore it** :)
-- Scrolling in any of the Settings tabs might inadvertently change numeric values if your mouse cursor hovers over a field while scrolling (Reload settings if that happens)
 - One issue might be if your system renders speech slower than real-time,
   there will be longer pauses between sentences (TTS chunks sent to KoboldCpp).
   - You can just wait it out and save as wav or mp3 for later listen though.
