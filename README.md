@@ -458,7 +458,7 @@ Contact: Atm only on the [TTS Reader's github page](https://github.com/rar0n/rar
 ## Version history
 (Removed unnecessary Dev procrastination versions)
 
-- 2026.12.09
+- 2026.12.09.4
              - No more scrollwheel hovers changing values! (in spinboxes and whatnot, unless focused)
              - Fixed the Light theme in Linux
              - Added my pauses as defaults
