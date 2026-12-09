@@ -17,10 +17,10 @@ from stt_transcription_tab import STTTab
 from stt_settings_tab import STTSettingsTab
 from program_settings_tab import ProgramSettingsTab
 from about_tab import AboutTab
-from ui_common import DEFAULT_SETTINGS_PATH, apply_theme, load_json_dict, sync_windows_titlebar
+from ui_common import DEFAULT_SETTINGS_PATH, apply_theme, load_json_dict, sync_windows_titlebar, release_guarded_focus
 
 # Titlebar info
-_PROGRAMTITLE = "raron's TTS Reader 2026.12.09.2"
+_PROGRAMTITLE = "raron's TTS Reader 2026.12.09.3"
 
 
 class MainWindow(QMainWindow):
@@ -48,6 +48,7 @@ class MainWindow(QMainWindow):
         tabs.addTab(self.stt_settings_tab, "STT Settings")
         tabs.addTab(self.program_settings_tab, "Program Settings")
         tabs.addTab(AboutTab(_PROGRAMTITLE), "About")
+        tabs.currentChanged.connect(lambda _index: release_guarded_focus())
 
     def closeEvent(self, event):
         self.tts_narration_tab.shutdown()

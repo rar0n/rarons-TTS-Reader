@@ -22,6 +22,7 @@ from synth_worker import SynthWorker
 from save_worker import SaveWorker
 from tts_audio_engine import TTSAudioEngine, PlaybackState
 from ui_common import (
+    guard_wheel_control,
     STATUS_STYLE_NARRATION, STATUS_STYLE_ERROR,
     COLOR_DARK_BLUE, COLOR_DARK_GREEN, COLOR_DARK_RED, COLOR_DARK_AMBER,
     COLOR_DISABLED_BLUE, COLOR_DISABLED_GREEN, COLOR_DISABLED_RED,
@@ -215,6 +216,7 @@ class NarrationTab(QWidget):
 
         voice_row = QHBoxLayout()
         self.voice_combo = QComboBox()
+        guard_wheel_control(self.voice_combo)
         self.voice_combo.setEditable(True)
         self.voice_combo.lineEdit().setPlaceholderText(
             "Pick a voice, or type a custom one…"

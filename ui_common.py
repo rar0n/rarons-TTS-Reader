@@ -311,6 +311,9 @@ def save_json_merged(path: Path, updates: dict):
 
 # ---- shared widgets ---------------------------------------------------
 
+_WHEEL_GUARDED = "wheelGuarded"
+
+
 class _WheelNeedsFocus(QObject):
     """Event filter: a control takes the mouse wheel only while it has
     keyboard focus. An ignored wheel event passes on to the parent, so the
@@ -330,25 +333,44 @@ class _WheelNeedsFocus(QObject):
         return False
 
 
+def guard_wheel_control(control: QWidget):
+    """Makes one control take the mouse wheel only while it has focus (click
+    or Tab into it), so hovering wheel ticks don't change or scroll it."""
+    # Qt's default WheelFocus would let the first tick take focus.
+    if control.focusPolicy() == Qt.WheelFocus:
+        control.setFocusPolicy(Qt.StrongFocus)
+    control.setProperty(_WHEEL_GUARDED, True)
+    guard = _WheelNeedsFocus(control)
+    control.installEventFilter(guard)
+    if isinstance(control, QAbstractScrollArea):
+        # Lists and text boxes get their wheel events on the viewport.
+        control.viewport().installEventFilter(guard)
+
+
+def release_guarded_focus():
+    """Drops keyboard focus if a wheel-guarded control has it. For tab
+    switches, where Qt hands focus to a control on the new page by itself
+    and the wheel would then act on it without a click."""
+    focused = QApplication.focusWidget()
+    widget = focused
+    while widget is not None:
+        if widget.property(_WHEEL_GUARDED):
+            focused.clearFocus()
+            return
+        widget = widget.parentWidget()
+
+
 def guard_wheel(page: QWidget):
-    """Stops hovering wheel ticks from changing or scrolling the controls on
-    `page` (spin boxes, drop-downs, sliders, lists, tables, multi-line text
-    boxes); click or Tab into one to use the wheel on it. Call it after the
-    page's widgets have been built."""
+    """guard_wheel_control() for every spin box, drop-down, slider, list,
+    table and multi-line text box on `page`. Call it after the page's
+    widgets have been built."""
     kinds = (QAbstractSpinBox, QComboBox, QSlider, QAbstractItemView,
              QPlainTextEdit, QTextEdit)
     for control in page.findChildren(QWidget):
         # The window() test leaves a drop-down's popup list alone.
-        if not isinstance(control, kinds) or control.window() != page.window():
-            continue
-        # Qt's default WheelFocus would let the first tick take focus.
-        if control.focusPolicy() == Qt.WheelFocus:
-            control.setFocusPolicy(Qt.StrongFocus)
-        guard = _WheelNeedsFocus(control)
-        control.installEventFilter(guard)
-        if isinstance(control, QAbstractScrollArea):
-            # Lists and text boxes get their wheel events on the viewport.
-            control.viewport().installEventFilter(guard)
+        if isinstance(control, kinds) and control.window() == page.window():
+            guard_wheel_control(control)
+
 
 class ElidingLabel(QLabel):
     """A QLabel that elides overly-long text with a trailing "…" instead

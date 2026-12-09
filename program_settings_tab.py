@@ -15,6 +15,7 @@ from PySide6.QtWidgets import (
 )
 
 from ui_common import (
+    guard_wheel_control,
     DEFAULT_SETTINGS_PATH, STATUS_STYLE_PROGRAM,
     COLOR_DARK_GREEN, COLOR_DARK_RED, COLOR_DARK_BLUE,
     STANDARD_BTN_HEIGHT, btn_style, print_error, load_json_dict,
@@ -45,6 +46,7 @@ class ProgramSettingsTab(QWidget):
             "Color theme. Applied immediately; use Save Settings to keep it for next start."
         )
         self.theme_combo.currentTextChanged.connect(self._on_theme_changed)
+        guard_wheel_control(self.theme_combo)
         form.addRow("Theme:", self.theme_combo)
         outer.addWidget(appearance_group)
 
