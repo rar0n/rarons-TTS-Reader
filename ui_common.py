@@ -13,9 +13,12 @@ import sys
 import json
 from pathlib import Path
 
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import Qt, Signal, QEvent, QObject
 from PySide6.QtGui import QColor, QPalette
-from PySide6.QtWidgets import QApplication, QLabel, QTextEdit, QSizePolicy
+from PySide6.QtWidgets import (
+    QApplication, QLabel, QTextEdit, QSizePolicy, QWidget, QAbstractSpinBox,
+    QComboBox, QSlider, QAbstractItemView, QPlainTextEdit, QAbstractScrollArea,
+)
 
 # Where every tab's settings get saved to / auto-loaded from on startup.
 # Each tab merges its own keys into this same file via _save_json_merged
@@ -101,6 +104,38 @@ THEMES = ["Light", "Dark"]
 DEFAULT_THEME = "Light"
 
 _current_theme = None
+
+# Dark theme only (Light keeps Fusion's own scrollbars): Fusion's dark
+# handle renders darker than its track, which reads oddly -- this swaps it:
+# a darker track with a lighter handle.
+_DARK_SCROLLBAR_QSS = """
+QScrollBar:vertical {
+    background: #2b2b2b;
+    width: 14px;
+    margin: 0px;
+}
+QScrollBar::handle:vertical {
+    background: #808080;
+    min-height: 24px;
+    border-radius: 5px;
+}
+QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {
+    height: 0px;
+}
+QScrollBar:horizontal {
+    background: #2b2b2b;
+    height: 14px;
+    margin: 0px;
+}
+QScrollBar::handle:horizontal {
+    background: #808080;
+    min-width: 24px;
+    border-radius: 5px;
+}
+QScrollBar::add-line:horizontal, QScrollBar::sub-line:horizontal {
+    width: 0px;
+}
+"""
 
 
 def current_theme() -> str | None:
@@ -194,10 +229,9 @@ def apply_theme(theme: str):
     if app.style().objectName().lower() != "fusion":
         app.setStyle("Fusion")
     app.setPalette(_dark_palette() if theme == "Dark" else _light_palette())
-    # With an application-wide stylesheet active (main.py's scrollbar QSS),
-    # widgets that already exist ignore a palette change until the
-    # stylesheet is re-applied -- this forces them to repolish.
-    app.setStyleSheet(app.styleSheet())
+    # Set after the palette: (re)applying the application stylesheet also
+    # makes widgets that already exist repolish and pick up the new colors.
+    app.setStyleSheet(_DARK_SCROLLBAR_QSS if theme == "Dark" else "")
     _current_theme = theme
     for widget in app.topLevelWidgets():
         if widget.isVisible():
@@ -276,6 +310,45 @@ def save_json_merged(path: Path, updates: dict):
 
 
 # ---- shared widgets ---------------------------------------------------
+
+class _WheelNeedsFocus(QObject):
+    """Event filter: a control takes the mouse wheel only while it has
+    keyboard focus. An ignored wheel event passes on to the parent, so the
+    page scrolls instead."""
+
+    def __init__(self, control):
+        super().__init__(control)
+        self._control = control
+
+    def eventFilter(self, obj, event):
+        if event.type() == QEvent.Wheel:
+            focused = QApplication.focusWidget()
+            if focused is None or not (focused is self._control
+                                       or self._control.isAncestorOf(focused)):
+                event.ignore()
+                return True
+        return False
+
+
+def guard_wheel(page: QWidget):
+    """Stops hovering wheel ticks from changing or scrolling the controls on
+    `page` (spin boxes, drop-downs, sliders, lists, tables, multi-line text
+    boxes); click or Tab into one to use the wheel on it. Call it after the
+    page's widgets have been built."""
+    kinds = (QAbstractSpinBox, QComboBox, QSlider, QAbstractItemView,
+             QPlainTextEdit, QTextEdit)
+    for control in page.findChildren(QWidget):
+        # The window() test leaves a drop-down's popup list alone.
+        if not isinstance(control, kinds) or control.window() != page.window():
+            continue
+        # Qt's default WheelFocus would let the first tick take focus.
+        if control.focusPolicy() == Qt.WheelFocus:
+            control.setFocusPolicy(Qt.StrongFocus)
+        guard = _WheelNeedsFocus(control)
+        control.installEventFilter(guard)
+        if isinstance(control, QAbstractScrollArea):
+            # Lists and text boxes get their wheel events on the viewport.
+            control.viewport().installEventFilter(guard)
 
 class ElidingLabel(QLabel):
     """A QLabel that elides overly-long text with a trailing "…" instead

@@ -19,6 +19,7 @@ import tts_chunker  # imported as a module (not just `from chunker import ...`) 
 # runtime and have chunk_text() see the changes on the very next call.
 
 from ui_common import (
+    guard_wheel,
     DEFAULT_SETTINGS_PATH, STATUS_STYLE_SETTINGS,
     COLOR_DARK_GREEN, COLOR_DARK_RED, COLOR_DARK_BLUE,
     STANDARD_BTN_HEIGHT, btn_style, print_error,
@@ -63,6 +64,7 @@ class SettingsTab(QWidget):
         self.punct_spinboxes: dict[str, QSpinBox] = {}
         self.other_spinboxes: dict[str, QSpinBox] = {}
         self._build_ui()
+        guard_wheel(self)
         self._load_from_chunker_defaults()
         # Snapshot chunker.py's as-written values *before* any config file
         # gets auto-loaded, so "Reset to Defaults" has something to go back

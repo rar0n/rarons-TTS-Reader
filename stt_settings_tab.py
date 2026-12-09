@@ -27,6 +27,7 @@ from audio_chunker import (
 )
 
 from ui_common import (
+    guard_wheel,
     DEFAULT_SETTINGS_PATH, STATUS_STYLE_STT, COLOR_DARK_BLUE,
     COLOR_DARK_GREEN, COLOR_DARK_RED, COLOR_DARK_PURPLE,
     STANDARD_BTN_HEIGHT, btn_style, print_error, load_json_dict,
@@ -59,6 +60,7 @@ class STTSettingsTab(QWidget):
         self._building = True
         self._next_row_id = 0
         self._build_ui()
+        guard_wheel(self)
         self._populate_scan_fields(self._factory_scan_defaults())
         self._populate_options_fields(self._factory_options_defaults())
         self._populate_subtitle_fields(self._factory_subtitle_defaults())

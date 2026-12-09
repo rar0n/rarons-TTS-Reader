@@ -11,6 +11,9 @@ Unneccesarily detailed dev-run history procrastinations (Via Vibe coding with Cl
 - 2026.12.09 - Light theme is now actually light on dark desktops (own palette,
                  Fusion style for both themes). Windows title bar follows
                  the theme.
+- 2026.12.09.2 - Dark scrollbar style only in the Dark theme.
+                 TTS/STT Settings: mouse wheel only affects a control once it
+                 has focus; otherwise it scrolls the page.
 - 2026.11.07 - Date-based versions from now on (a ".2" etc. suffix if several
                  releases the same day).
                  Seed Vault: remembers sort order and column widths, double-click

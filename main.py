@@ -20,7 +20,7 @@ from about_tab import AboutTab
 from ui_common import DEFAULT_SETTINGS_PATH, apply_theme, load_json_dict, sync_windows_titlebar
 
 # Titlebar info
-_PROGRAMTITLE = "raron's TTS Reader 2026.12.09"
+_PROGRAMTITLE = "raron's TTS Reader 2026.12.09.2"
 
 
 class MainWindow(QMainWindow):
@@ -56,41 +56,8 @@ class MainWindow(QMainWindow):
         super().closeEvent(event)
 
 
-# The default theme's scrollbar handle renders darker than its track,
-# which reads oddly -- this swaps it: a darker track with a lighter handle.
-_SCROLLBAR_QSS = """
-QScrollBar:vertical {
-    background: #2b2b2b;
-    width: 14px;
-    margin: 0px;
-}
-QScrollBar::handle:vertical {
-    background: #808080;
-    min-height: 24px;
-    border-radius: 5px;
-}
-QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {
-    height: 0px;
-}
-QScrollBar:horizontal {
-    background: #2b2b2b;
-    height: 14px;
-    margin: 0px;
-}
-QScrollBar::handle:horizontal {
-    background: #808080;
-    min-width: 24px;
-    border-radius: 5px;
-}
-QScrollBar::add-line:horizontal, QScrollBar::sub-line:horizontal {
-    width: 0px;
-}
-"""
-
-
 def main():
     app = QApplication(sys.argv)
-    app.setStyleSheet(_SCROLLBAR_QSS)
     # Apply the saved theme before any widgets exist, so the window doesn't
     # open in one theme and flip to the other.
     apply_theme(load_json_dict(DEFAULT_SETTINGS_PATH).get("THEME", "Light"))
