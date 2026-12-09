@@ -274,14 +274,10 @@ class STTTab(QWidget):
         self.wpm_label.setToolTip(
             "Observed speaking rate, computed live from each chunk's\n"
             "transcribed text and measured audio duration as transcription\n"
-            "runs. Bracketed non-speech tags like [music] or [BLANK_AUDIO]\n"
-            "are stripped before counting words.\n"
+            "runs. Ignoring non-speech tags like [music] or [BLANK_AUDIO]\n"
             "\n"
-            "\"WPM\" is the most recent chunk; avg is total words over\n"
-            "total chunk duration so far.\n"
-            "\n"
-            "Use this to help tune the Speech rate (wpm) column on the\n"
-            "STT Settings tab."
+            "It's only use is to roughly determine speech start within a chunk\n"
+            "starting with non-speech (silence or other audio)"
         )
         btn_row.addWidget(self.wpm_label)
 
@@ -290,10 +286,8 @@ class STTTab(QWidget):
         self.add_preset_btn.setFixedHeight(STANDARD_BTN_HEIGHT)
         self.add_preset_btn.setEnabled(False)
         self.add_preset_btn.setToolTip(
-            "Adds a new row to the Speaker presets table on the STT "
-            "Settings tab: the pause/target/range columns come from the "
-            "chunker settings this transcription is using, and the Speech "
-            "rate (wpm) column comes from the average WPM shown here."
+            "Adds WPM to the Speaker presets table on the STT Settings tab\n\n"
+            "The pause/target/range columns is the current pause TTS settings"
         )
         self.add_preset_btn.clicked.connect(self._on_add_preset_clicked)
         btn_row.addWidget(self.add_preset_btn)
