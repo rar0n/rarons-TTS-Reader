@@ -9,6 +9,7 @@ duplicating it.
 """
 
 import os
+import sys
 import json
 from pathlib import Path
 
@@ -99,10 +100,6 @@ def progress_style(background: str, chunk_color: str) -> str:
 THEMES = ["Light", "Dark"]
 DEFAULT_THEME = "Light"
 
-# Remembered the first time apply_theme runs, so "Light" can hand back the
-# platform's own native style + palette (exactly what the app looked like
-# before themes existed) instead of a Fusion imitation of it.
-_native_style_name = None
 _current_theme = None
 
 
@@ -110,55 +107,101 @@ def current_theme() -> str | None:
     return _current_theme
 
 
-def _dark_palette() -> QPalette:
-    pal = QPalette()
-    window = QColor(45, 45, 45)
-    base = QColor(30, 30, 30)
-    text = QColor(225, 225, 225)
-    disabled_text = QColor(120, 120, 120)
-    highlight = QColor(58, 96, 150)
-    pal.setColor(QPalette.Window, window)
-    pal.setColor(QPalette.WindowText, text)
-    pal.setColor(QPalette.Base, base)
-    pal.setColor(QPalette.AlternateBase, QColor(40, 40, 40))
-    pal.setColor(QPalette.ToolTipBase, QColor(60, 60, 60))
-    pal.setColor(QPalette.ToolTipText, text)
-    pal.setColor(QPalette.Text, text)
-    pal.setColor(QPalette.PlaceholderText, QColor(140, 140, 140))
-    pal.setColor(QPalette.Button, QColor(58, 58, 58))
-    pal.setColor(QPalette.ButtonText, text)
-    pal.setColor(QPalette.BrightText, QColor(255, 80, 80))
-    pal.setColor(QPalette.Link, QColor(110, 170, 240))
-    pal.setColor(QPalette.Highlight, highlight)
-    pal.setColor(QPalette.HighlightedText, QColor(255, 255, 255))
+def _build_palette(*, window, base, alternate_base, text, button, disabled_text,
+                   placeholder, tooltip_base, tooltip_text, highlight,
+                   bright_text, link) -> QPalette:
+    """A complete palette that doesn't depend on the desktop's own colors.
+    The (button, window) constructor derives the bevel shades (Light, Mid,
+    Dark, ...); a bare QPalette() would inherit them from whatever palette
+    is currently active."""
+    pal = QPalette(QColor(button), QColor(window))
+    for role, color in (
+        (QPalette.Window, window),
+        (QPalette.WindowText, text),
+        (QPalette.Base, base),
+        (QPalette.AlternateBase, alternate_base),
+        (QPalette.ToolTipBase, tooltip_base),
+        (QPalette.ToolTipText, tooltip_text),
+        (QPalette.Text, text),
+        (QPalette.PlaceholderText, placeholder),
+        (QPalette.Button, button),
+        (QPalette.ButtonText, text),
+        (QPalette.BrightText, bright_text),
+        (QPalette.Link, link),
+        (QPalette.Highlight, highlight),
+        (QPalette.HighlightedText, "#ffffff"),
+    ):
+        pal.setColor(role, QColor(color))
+    if hasattr(QPalette, "Accent"):  # Qt 6.6+
+        pal.setColor(QPalette.Accent, QColor(highlight))
     for role in (QPalette.WindowText, QPalette.Text, QPalette.ButtonText):
-        pal.setColor(QPalette.Disabled, role, disabled_text)
+        pal.setColor(QPalette.Disabled, role, QColor(disabled_text))
     return pal
 
 
+def _light_palette() -> QPalette:
+    # Fusion's stock light colors.
+    return _build_palette(
+        window="#efefef", base="#ffffff", alternate_base="#f7f7f7",
+        text="#000000", button="#efefef", disabled_text="#a0a0a0",
+        placeholder="#808080", tooltip_base="#ffffdc", tooltip_text="#000000",
+        highlight="#308cc6", bright_text="#ffffff", link="#0000ff",
+    )
+
+
+def _dark_palette() -> QPalette:
+    return _build_palette(
+        window="#2d2d2d", base="#1e1e1e", alternate_base="#282828",
+        text="#e1e1e1", button="#3a3a3a", disabled_text="#787878",
+        placeholder="#8c8c8c", tooltip_base="#3c3c3c", tooltip_text="#e1e1e1",
+        highlight="#3a6096", bright_text="#ff5050", link="#6eaaf0",
+    )
+
+
+def sync_windows_titlebar(widget):
+    """Makes a top-level window's title bar match the current theme on
+    Windows, which otherwise follows the OS setting. Does nothing on other
+    platforms; best effort, failures are ignored."""
+    if sys.platform != "win32":
+        return
+    try:
+        import ctypes
+        from ctypes import wintypes
+
+        hwnd = wintypes.HWND(int(widget.winId()))
+        value = ctypes.c_int(1 if _current_theme == "Dark" else 0)
+        # DWMWA_USE_IMMERSIVE_DARK_MODE: 20, or 19 on older Windows 10 builds.
+        for attribute in (20, 19):
+            if ctypes.windll.dwmapi.DwmSetWindowAttribute(
+                    hwnd, attribute, ctypes.byref(value), ctypes.sizeof(value)) == 0:
+                break
+    except (AttributeError, OSError):
+        pass
+
+
 def apply_theme(theme: str):
-    """Switches the whole application between the platform's native
-    ("Light") look and a Fusion-based dark palette. Safe to call at any
-    time, also while windows are already showing -- Qt repolishes them."""
-    global _native_style_name, _current_theme
+    """Switches the whole application between the light and dark palettes,
+    both on the Fusion style, so they look the same whatever the desktop's
+    own theme is. Safe to call at any time, also while windows are already
+    showing -- Qt repolishes them."""
+    global _current_theme
     app = QApplication.instance()
     if app is None:
         return
     if theme not in THEMES:
         theme = DEFAULT_THEME
-    if _native_style_name is None:
-        _native_style_name = app.style().objectName()
-    if theme == "Dark":
+    # Native styles (Windows especially) can ignore the palette.
+    if app.style().objectName().lower() != "fusion":
         app.setStyle("Fusion")
-        app.setPalette(_dark_palette())
-    else:
-        app.setStyle(_native_style_name)
-        app.setPalette(app.style().standardPalette())
+    app.setPalette(_dark_palette() if theme == "Dark" else _light_palette())
     # With an application-wide stylesheet active (main.py's scrollbar QSS),
     # widgets that already exist ignore a palette change until the
     # stylesheet is re-applied -- this forces them to repolish.
     app.setStyleSheet(app.styleSheet())
     _current_theme = theme
+    for widget in app.topLevelWidgets():
+        if widget.isVisible():
+            sync_windows_titlebar(widget)
 
 
 # ---- formatting helpers ---------------------------------------------------

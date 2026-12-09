@@ -8,6 +8,9 @@ Unneccesarily detailed dev-run history procrastinations (Via Vibe coding with Cl
                  About tab.
 - 2026.11.10.2 - STT: "Add to Speaker Presets" button and WPM label right-aligned,
                  WPM tooltip split over several lines.
+- 2026.12.09 - Light theme is now actually light on dark desktops (own palette,
+                 Fusion style for both themes). Windows title bar follows
+                 the theme.
 - 2026.11.07 - Date-based versions from now on (a ".2" etc. suffix if several
                  releases the same day).
                  Seed Vault: remembers sort order and column widths, double-click

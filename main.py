@@ -17,10 +17,10 @@ from stt_transcription_tab import STTTab
 from stt_settings_tab import STTSettingsTab
 from program_settings_tab import ProgramSettingsTab
 from about_tab import AboutTab
-from ui_common import DEFAULT_SETTINGS_PATH, apply_theme, load_json_dict
+from ui_common import DEFAULT_SETTINGS_PATH, apply_theme, load_json_dict, sync_windows_titlebar
 
 # Titlebar info
-_PROGRAMTITLE = "raron's TTS Reader 2026.11.10.2"
+_PROGRAMTITLE = "raron's TTS Reader 2026.12.09"
 
 
 class MainWindow(QMainWindow):
@@ -95,6 +95,7 @@ def main():
     # open in one theme and flip to the other.
     apply_theme(load_json_dict(DEFAULT_SETTINGS_PATH).get("THEME", "Light"))
     window = MainWindow()
+    sync_windows_titlebar(window)
     window.show()
     sys.exit(app.exec())
 
